@@ -68,5 +68,55 @@ WHERE trips.duration_mins > 60
 ORDER BY trips.duration_mins DESC;
 
 -- W4
+-- Busy stations in November
+
+SELECT -- Display the station's name and trips that started there in November 2026
+    stations.name,
+    COUNT(trips.trip_id)
+
+FROM trips
+JOIN stations -- Connect the both tables that have the stations
+ON trips.start_station = stations.station_id
+
+-- start from November 2026
+WHERE trips.start_time LIKE '2026-11%'
+
+GROUP BY stations.station_id,
+    stations.name
+
+-- Count the stations that has a trip more than 5
+HAVING COUNT(trips.trip_id) > 5
+
+-- Sort the arrangement by counting the trip and rearrange it from A-Z
+ORDER BY COUNT(trips.trip_id) DESC,
+         stations.name ASC;
 
 -- W5
+-- Electric Bike - Biggest Spenders.
+
+SELECT -- every member who has spent more than £50 in total on trips using electric bikes, show
+--their last name
+--that total, rounded to 2 decimal places
+
+    members.last_name,
+    ROUND (SUM(trips.cost), 2)
+
+FROM trips -- Choose from the table trips
+JOIN members -- Connect two tables that contain member
+ON trips.member_id = members.member_id
+
+JOIN bikes -- Connect two tables that contain bikes
+ON trips.bike_id = bikes.bike_id
+
+-- Identify the electric bikes
+WHERE bikes.bike_type = 'electric'
+
+-- Join the members id and their last name
+GROUP BY members.member_id,
+    members.last_name
+
+-- members that cost the trips more than 50
+HAVING SUM(trips.cost) > 50
+
+-- Sort the order from highesr to lowest
+ORDER BY SUM(trips.cost) DESC;
